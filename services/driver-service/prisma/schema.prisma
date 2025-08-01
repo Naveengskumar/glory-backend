@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DriverProfile {
+  id        String       @id @default(uuid())
+  userId    String       @unique
+  fullName  String
+  licenseNo String
+  dob       DateTime
+  address   String
+  phone     String
+  email     String
+  status    DriverStatus @default(PENDING)
+
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
+  vehicleId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents DriverDocument[]
+}
+
+model Vehicle {
+  id          String   @id @default(uuid())
+  type        String // e.g., Sedan, SUV, Auto
+  model       String
+  plateNumber String   @unique
+  color       String?
+  capacity    Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  drivers DriverProfile[]
+}
+
+model DriverDocument {
+  id        String         @id @default(uuid())
+  userId    String
+  type      DocumentType
+  url       String
+  status    DocumentStatus @default(PENDING)
+  createdAt DateTime       @default(now())
+
+  driver DriverProfile @relation(fields: [userId], references: [userId])
+}
+
+enum DriverStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum DocumentType {
+  AADHAAR
+  PAN
+  DRIVING_LICENSE
+  RC_BOOK
+  INSURANCE
+  PROFILE_PHOTO
+}
+
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

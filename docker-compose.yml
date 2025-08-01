@@ -1,0 +1,30 @@
+version: "3.3"
+
+services:
+  postgres-auth:
+    image: postgres:15
+    container_name: postgres-auth
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata-auth:/var/lib/postgresql/data
+
+  postgres-driver:
+      image: postgres:15
+      container_name: postgres-driver
+      environment:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+        POSTGRES_DB: driverdb
+      ports:
+        - "5434:5432"
+      volumes:
+        - pgdata-driver:/var/lib/postgresql/data
+
+volumes:
+  pgdata-auth:
+  pgdata-driver:
